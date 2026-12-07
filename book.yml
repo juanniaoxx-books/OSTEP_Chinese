@@ -4,8 +4,8 @@ book:
   edition: Version 1.00（2018 年 8 月）
   authors: Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau
   publisher: Arpaci-Dusseau Books
-  site_url: https://juanniaoxx.github.io/OSTEP_Chinese/
-  repo: https://github.com/juanniaoxx/OSTEP_Chinese
+  site_url: https://juanniaoxx-books.github.io/OSTEP_Chinese/
+  repo: https://github.com/juanniaoxx-books/OSTEP_Chinese
 volumes:
 - 'no': 第1卷
   zh: 虚拟化
