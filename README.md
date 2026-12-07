@@ -1,68 +1,109 @@
-# 操作系统：三个简单部分（OSTEP）· 中文译注
+# 操作系统：三个简单部分
 
-Remzi H. Arpaci-Dusseau 与 Andrea C. Arpaci-Dusseau 所著 *Operating Systems: Three Easy Pieces*（Version 1.00，2018）的全文中文译注，用 MkDocs + Material 排成一本可在浏览器里连续阅读的电子书。
+**Operating Systems: Three Easy Pieces**
 
-> 译文仅供学习交流，原书版权归原作者与出版方所有，请勿用于商业用途。仓库中不包含原书 PDF。
+中文译注 · Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau · Arpaci-Dusseau Books · Version 1.00（2018）
 
-## 本书
+[书库首页](https://juanniaoxx.github.io/CS-Books-Chinese/) · [开始阅读](https://juanniaoxx.github.io/OSTEP_Chinese/) · [完整目录](https://juanniaoxx.github.io/OSTEP_Chinese/contents/) · [术语表](https://juanniaoxx.github.io/OSTEP_Chinese/glossary/) · [GitHub 源码](https://github.com/juanniaoxx/OSTEP_Chinese)
 
-- **范围**：正文 40 章，按原书三卷编排——虚拟化（第 2、4–10、13–23 章）、并发（第 26–33 章）、持久化（第 36–45、48–50 章）。11 章对话体与 8 个附录未译。
-- **规模**：40 章 · 314 节 · 约 35 万字 · 138 幅插图 · 21 张表格。
-- **体例**：逐段对译，不删节、不概述；术语首次出现写作「中文（English）」，其后统一中文；示意图与表格图保留图片，代码图还原为可复制的代码块；原书的「参考文献」与「习题」一并保留（书目英文照录，说明句译中文）。
-- 全书术语集中在术语表（`data/glossary.tsv`，128 条），正文不设章末词汇表。
+> 用对话体讲清虚拟化、并发与持久化，操作系统入门的经典三板斧。
 
-## 本地预览
+## 导读
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+这本书把操作系统拆成三个「简单部分」：虚拟化、并发、持久化。它不急着展示内核源码，而是先问「CPU 和内存怎样被许多程序共享」「多个线程为什么难以协调」「数据怎样在断电后仍然存在」，再用可运行的小程序和对话把答案一步步推出来。
 
-.venv/bin/python scripts/build_site.py   # 由 cN.md 生成章节页、目录、术语表、导航
-.venv/bin/mkdocs serve                   # http://127.0.0.1:8000/
-```
+全书 40 章按三卷编排，保留了原书的参考文献与习题。译文逐段对译，代码图还原为可复制的代码块，读起来更像一本可以连续翻阅的教材，而不是命令与 API 的清单。
 
-质量闸门：
+**适合读者**：计算机专业本科生；准备操作系统课程、考试或面试的读者；想补系统基础的开发者。
 
-```bash
-.venv/bin/mkdocs build --strict           # 零警告
-.venv/bin/python scripts/check_links.py   # 站内链接与锚点
-```
+**阅读建议**
 
-## 目录结构
+- 按「虚拟化 → 并发 → 持久化」的顺序读，第 2 章是全书地图。
+- 每章先看「本章导读」，再进入正文；原书习题与参考文献一并保留，适合边读边练。
+- 复习时用完整目录按主题跳转，配合术语表查概念。
 
-```text
-cN.md                  第 N 章译文（40 个文件，仓库根目录）
-book.yml               卷与章的注册表（唯一配置源）
-mkdocs.yml             站点配置（nav 由构建脚本写入标记区间）
-data/glossary.tsv      全书术语表（en / zh / 说明 / 章）
-images/chNN/           各章插图
-docs/
-  index.md             封面页
-  about.md             关于本书
-  assets/              CSS、JS、字体、favicon
-overrides/             Material 主题覆写（页头、404）
-scripts/
-  build_site.py        生成章节页、目录、术语表、导航，并同步插图
-  check_links.py       站内链接与锚点检查
-.github/workflows/     GitHub Pages 自动构建
-```
+## 内容概览
 
-`docs/chapters/`、`docs/images/`、`docs/contents.md`、`docs/glossary.md` 都是 `build_site.py` 的生成物，已在 `.gitignore` 中排除，构建时会自动重建。
+正文 40 章；11 章对话体与 8 个附录未译。
 
-## 发布到 GitHub Pages
+| 卷 | 主题 | 范围 | 篇数 |
+| --- | --- | --- | --- |
+| 第 1 卷 | 虚拟化 | 第 2–23 章 | 19 |
+| 第 2 卷 | 并发 | 第 26–33 章 | 8 |
+| 第 3 卷 | 持久化 | 第 36–50 章 | 13 |
 
-1. 新建仓库，把本目录推到 `main`；
-2. **改两处地址**：`mkdocs.yml` 的 `site_url`（如 `https://juanniaoxx.github.io/OSTEP_Chinese/`）与 `extra.repo`；`book.yml` 的 `site_url`、`repo` 同步改一下；
-3. 仓库 Settings → Pages → Source 选 **GitHub Actions**；
-4. 推送后 `.github/workflows/deploy.yml` 会自动构建并发布。
+<details>
+<summary>展开完整章目（40 篇）</summary>
 
-## 已知取舍
+**第1卷　虚拟化**
 
-- **表格图**（如 4.3、4.4、31.4）按原书保留为图片，图内文字仍是英文原表；抽取失败的三处（2.2、2.4、49.4）改成了终端块或 Markdown 表。
-- 原书的章内页码引用（「图 5.4（第 7 页）」）已去掉，避免与网页版页码混淆。
-- 原书笔误（如 *Berkeley Systems Distribution*、*that's lot of*）照录未改，个别处加了译注。
-- 代码块里的注释译成中文；标识符、系统调用、命令与系统名保留原文。
+- 第 2 章　操作系统导论
+- 第 4 章　抽象：进程
+- 第 5 章　进程 API
+- 第 6 章　机制：受限直接执行
+- 第 7 章　调度：导论
+- 第 8 章　调度：多级反馈队列
+- 第 9 章　调度：比例份额
+- 第 10 章　多处理器调度（高级）
+- 第 13 章　抽象：地址空间
+- 第 14 章　内存 API
+- 第 15 章　机制：地址转换
+- 第 16 章　分段
+- 第 17 章　空闲空间管理
+- 第 18 章　分页：导论
+- 第 19 章　分页：更快的地址转换（TLB）
+- 第 20 章　分页：更小的页表
+- 第 21 章　超越物理内存：机制
+- 第 22 章　超越物理内存：策略
+- 第 23 章　完整的虚拟内存系统
 
-## 致谢
+**第2卷　并发**
 
-原书由 Remzi H. Arpaci-Dusseau 与 Andrea C. Arpaci-Dusseau 免费发布在 [ostep.org](https://ostep.org)。本译注的排版基于 MkDocs Material。
+- 第 26 章　并发：导论
+- 第 27 章　线程 API
+- 第 28 章　锁
+- 第 29 章　基于锁的并发数据结构
+- 第 30 章　条件变量
+- 第 31 章　信号量
+- 第 32 章　常见的并发问题
+- 第 33 章　基于事件的并发（高级）
+
+**第3卷　持久化**
+
+- 第 36 章　I/O 设备
+- 第 37 章　硬盘驱动器
+- 第 38 章　廉价磁盘冗余阵列（RAID）
+- 第 39 章　文件与目录
+- 第 40 章　文件系统实现
+- 第 41 章　局部性与快速文件系统（FFS）
+- 第 42 章　崩溃一致性：FSCK 与日志
+- 第 43 章　日志结构文件系统（LFS）
+- 第 44 章　基于闪存的固态硬盘
+- 第 45 章　数据完整性与保护
+- 第 48 章　分布式系统
+- 第 49 章　Sun 的网络文件系统（NFS）
+- 第 50 章　Andrew 文件系统（AFS）
+
+</details>
+
+## 译本特色
+
+- 三卷结构完整：虚拟化 19 章、并发 8 章、持久化 13 章，章节顺序与原书一致。
+- 保留原书的「参考文献」与「习题」，图、表编号沿用原书。
+- 代码图还原为可复制代码块，终端输出与命令保持原样。
+- 术语首次出现写作「中文（English）」，书末[术语表](https://juanniaoxx.github.io/OSTEP_Chinese/glossary/)收录 128 条。
+- 全文可检索，支持浅色/深色模式、字号调节与阅读进度；插图可点击放大；代码块可一键复制。
+
+## 书库导航
+
+同一书架上的全部书目：
+
+| 分类 | 书目 |
+| --- | --- |
+| 系统与底层 | **操作系统：三个简单部分** · [UNIX 环境高级编程](https://juanniaoxx.github.io/APUN-Chinese/) · [Linux/UNIX 系统编程接口](https://juanniaoxx.github.io/Linux-UNIX-/) |
+| C++ 语言与工程 | [C++ Primer 第 5 版](https://juanniaoxx.github.io/C-Primer_Chinese/) · [Effective C++ 双卷中文译注](https://juanniaoxx.github.io/Effective-morden-C-Chinese-Version/) · [C++ 模板：完整指南](https://juanniaoxx.github.io/Cpp_Templates-Chinese-Version/) · [C++ 并发编程实战](https://juanniaoxx.github.io/C-Concurrency-in-Action-Chinese-Version/) · [STL源码剖析](https://juanniaoxx.github.io/STL-/) |
+| 数据、网络与算法 | [数据库系统概念](https://juanniaoxx.github.io/CMU15445_Book/) · [数据密集型应用系统设计](https://juanniaoxx.github.io/DDIA-Chinese/) · [计算机网络：自顶向下方法](https://juanniaoxx.github.io/ComputerNetwork_Top_to_Down_Chinese/) · [破解编程面试：189 道编程题与解答](https://juanniaoxx.github.io/CTCI-Chinese-Version/) |
+
+## 版权说明
+
+本书译文仅供学习交流。原书版权归 Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau 与 Arpaci-Dusseau Books 所有，请勿用于商业用途。
