@@ -30,6 +30,7 @@
   --book-bg-soft: #f7f6f2;
   --book-scale: 1;
   --book-header-h: 3.5rem;
+  --book-sidebar-w: 13rem;
 
   --md-text-font: var(--book-sans);
   --md-code-font: var(--book-mono);
@@ -2125,14 +2126,12 @@ body {
 /* =====================================================================
    侧栏与窄屏适配（book kit）
    ---------------------------------------------------------------------
-   1) 右栏「本页目录」在窗口 < 76.25em（1220px）时自动隐藏。
-      Material 默认要窄到 60em 才收起，平板 / 分屏 / 窄窗口下正文会被
-      压成一条窄列，且没有任何开关能关掉。
-   2) 左栏抽屉的几何必须与宽度同步。Material 以「宽度 = 位移 = 12.1rem」
-      定位抽屉；本项目把左栏加宽到 17rem 后，left / right / transform 若
-      仍按 12.1rem 计算，抽屉就会露出约 98px 盖住正文左缘。
-      同时小屏下 top 归零，抽屉才能从页头下方铺满整屏。
-   3) 收起右栏后，60em–76.25em 区间正文会占满整行，这里补回阅读宽度上限。
+   1) 宽屏（≥ 76.25em，1220px）把「本页目录」放进左栏：不再渲染右栏，
+      左栏只保留「当前卷 → 当前章 → 本章小节」，宽度收紧到
+      --book-sidebar-w（13rem ≈ 286px；原 17rem ≈ 374px）。
+   2) 76.25em 以下继续使用整本书的抽屉导航，右栏隐藏。抽屉的宽度与
+      位移必须同步；left / right / transform 都按 17rem 计算。
+   3) 收起右栏后，60em–76.25em 区间补回正文阅读宽度上限。
    ===================================================================== */
 /* @@book-sidebar-responsive@@ */
 @media screen and (min-width: 76.25em) {
@@ -2140,12 +2139,113 @@ body {
     top: var(--book-header-h);
   }
 
+  /* 只在宽屏启用单栏目录；窄屏继续显示原来的整本书抽屉。 */
   .md-sidebar--primary {
-    width: 17rem;
+    width: var(--book-sidebar-w);
   }
 
   .md-sidebar--secondary {
-    width: 14.5rem;
+    display: none !important;
+  }
+
+  /* 左栏只留当前卷 → 当前章；用 :has() 限定，首页等没有当前项的
+     页面仍保留整本书导航，避免侧栏变空。 */
+  body:has(.md-nav--primary .md-nav__item--active) .md-nav--primary
+    > .md-nav__list > .md-nav__item:not(.md-nav__item--active) {
+    display: none;
+  }
+  body:has(.md-nav--primary .md-nav__item--active) .md-nav--primary
+    > .md-nav__list > .md-nav__item--active > .md-nav
+    > .md-nav__list > .md-nav__item:not(.md-nav__item--active) {
+    display: none;
+  }
+
+  /* Material 自带的嵌入式目录原来只给窄屏/集成模式用，这里恢复显示。 */
+  .md-nav--primary .md-nav__link[for="__toc"] ~ .md-nav--secondary {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .md-nav--primary .md-nav--secondary > .md-nav__list {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 原 sticky 标题会盖住章节下划线，换成普通流里的小标题。 */
+  .md-nav--primary .md-nav__item--active > .md-nav--secondary > .md-nav__title {
+    display: none;
+  }
+  .md-nav--primary .md-nav__item--active > .md-nav--secondary::before {
+    content: "本页目录";
+    display: block;
+    margin: 0.35rem 0 0.2rem;
+    font-family: var(--book-sans);
+    font-size: 11.4px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.09em;
+    color: var(--book-faint);
+  }
+
+  /* 「卷」和「当前章」收成两级标题。 */
+  .md-nav--primary > .md-nav__list > .md-nav__item--active > label.md-nav__link {
+    display: block;
+    margin: 0 0 0.15rem;
+    padding: 0 0 0.2rem;
+    font-size: 11.6px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    color: var(--book-faint);
+  }
+  .md-nav--primary > .md-nav__list > .md-nav__item--active > .md-nav
+    > .md-nav__list > .md-nav__item--active > a.md-nav__link {
+    display: block;
+    margin: 0 0.55rem 0.55rem 0;
+    padding: 0 0 0.55rem;
+    border-bottom: 1px solid var(--book-rule);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--book-ink);
+  }
+
+  /* 本页目录：紧凑行距，一级条目深一点，子级缩进且更淡。 */
+  .md-nav--primary .md-nav--secondary .md-nav__link {
+    align-items: flex-start;
+    margin: 0 0.55rem 0 0;
+    padding: 0.16rem 0;
+    font-size: 12.8px;
+    line-height: 1.6;
+    color: var(--book-faint);
+  }
+  .md-nav--primary .md-nav--secondary
+    > .md-nav__list > .md-nav__item > .md-nav__link {
+    color: var(--book-muted);
+  }
+  .md-nav--primary .md-nav--secondary .md-nav__link:hover,
+  .md-nav--primary .md-nav--secondary .md-nav__link--active {
+    color: var(--book-accent);
+  }
+  .md-nav--primary .md-nav--secondary .md-nav__link--active {
+    font-weight: 600;
+  }
+  .md-nav--primary .md-nav--secondary .md-nav__item--nested > .md-nav {
+    padding-left: 0.82rem;
+  }
+  .md-nav--primary .md-nav--secondary
+    .md-nav__item--nested > .md-nav .md-nav__link {
+    font-size: 12.1px;
+  }
+
+  /* 正文紧接左栏开始，原来的右栏位置不再留给目录；首页等隐藏侧栏的
+     页面继续沿用主题原本的居中布局。 */
+  .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner {
+    margin-left: 1.6rem;
+    margin-right: auto;
   }
 }
 
