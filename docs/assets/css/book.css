@@ -2148,15 +2148,16 @@ body {
     display: none !important;
   }
 
-  /* 左栏只留当前卷 → 当前章；用 :has() 限定，首页等没有当前项的
-     页面仍保留整本书导航，避免侧栏变空。 */
+  /* 左栏只留当前导航路径（卷 → 章 → 当前页）；用 :has() 限定，
+     首页等没有当前项的页面仍保留整本书导航，避免侧栏变空。
+     只处理带 data-md-level 的整书导航，不能误伤内嵌的本页目录。 */
   body:has(.md-nav--primary .md-nav__item--active) .md-nav--primary
     > .md-nav__list > .md-nav__item:not(.md-nav__item--active) {
     display: none;
   }
   body:has(.md-nav--primary .md-nav__item--active) .md-nav--primary
-    > .md-nav__list > .md-nav__item--active > .md-nav
-    > .md-nav__list > .md-nav__item:not(.md-nav__item--active) {
+    .md-nav[data-md-level] > .md-nav__list
+    > .md-nav__item:not(.md-nav__item--active) {
     display: none;
   }
 
@@ -2190,8 +2191,10 @@ body {
     color: var(--book-faint);
   }
 
-  /* 「卷」和「当前章」收成两级标题。 */
-  .md-nav--primary > .md-nav__list > .md-nav__item--active > label.md-nav__link {
+  /* 有下级的当前项是「卷」这类上级标题；没有下级的活动项才是
+     当前章/当前页。这样扁平的 SICP 与深一级的《高效 C++》也能用。 */
+  .md-nav--primary > .md-nav__list
+    > .md-nav__item--active:has(.md-nav__item--active) > label.md-nav__link {
     display: block;
     margin: 0 0 0.15rem;
     padding: 0 0 0.2rem;
@@ -2201,8 +2204,10 @@ body {
     letter-spacing: 0.08em;
     color: var(--book-faint);
   }
-  .md-nav--primary > .md-nav__list > .md-nav__item--active > .md-nav
-    > .md-nav__list > .md-nav__item--active > a.md-nav__link {
+  .md-nav--primary > .md-nav__list
+    > .md-nav__item--active:not(:has(.md-nav__item--active)) > a.md-nav__link,
+  .md-nav--primary .md-nav[data-md-level] > .md-nav__list
+    > .md-nav__item--active:not(:has(.md-nav__item--active)) > a.md-nav__link {
     display: block;
     margin: 0 0.55rem 0.55rem 0;
     padding: 0 0 0.55rem;
